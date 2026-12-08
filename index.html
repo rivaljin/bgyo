@@ -32,11 +32,15 @@ header{background:var(--cream);border-bottom:1px solid var(--rule)}
 .mark b{color:var(--mustard)}
 .yt{font-size:14px;font-weight:600;color:var(--teal);text-decoration:none;padding:var(--s2) 0}
 .yt:hover{text-decoration:underline}
-.hero{display:grid;grid-template-columns:1fr 72px;gap:var(--s4);align-items:end;padding:var(--s4) 0 var(--s3)}
+.hero{padding:var(--s4) 0 var(--s3)}
 h1{margin:0;font-size:30px;line-height:1.2;font-weight:900;letter-spacing:-.03em}
 h1 .hl{background:linear-gradient(var(--mustard),var(--mustard)) no-repeat 0 88%/100% 32%;padding:0 2px}
 .lede{margin:var(--s2) 0 0;font-size:14px;color:var(--muted)}
-.gumi{width:72px;height:72px;border-radius:50%;background:var(--paper);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--rule)}
+.host{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
+.gumi{flex:none;width:56px;height:56px;border-radius:50%;background:var(--paper);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--rule)}
+.bubble{position:relative;margin:0;padding:var(--s2) var(--s3);background:var(--paper);border:1px solid var(--rule);border-radius:12px;font-size:14px;line-height:1.4}
+.bubble::before{content:"";position:absolute;left:-6px;top:50%;width:10px;height:10px;margin-top:-5px;background:var(--paper);border-left:1px solid var(--rule);border-bottom:1px solid var(--rule);transform:rotate(45deg)}
+.bubble b{color:var(--teal);font-weight:800;margin-right:var(--s1)}
 .disclose{margin:0;padding:var(--s2) 0 var(--s3);font-size:12px;line-height:1.5;color:var(--muted);border-top:1px dashed var(--rule)}
 
 /* category nav */
@@ -46,6 +50,13 @@ nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px so
 .chips a{flex:none;font-size:14px;font-weight:600;text-decoration:none;padding:var(--s2) var(--s3);border:1px solid var(--rule);border-radius:999px;background:#fff;white-space:nowrap}
 .chips a span{color:var(--muted);font-weight:500;margin-left:var(--s1)}
 .chips a:hover{border-color:var(--teal)}
+.chips a[hidden]{display:none}
+.find{max-width:720px;margin:0 auto;padding:var(--s2) var(--s4) 0}
+.find input{width:100%;height:40px;padding:0 var(--s3);font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:var(--muted)}
+.find input:focus{outline:3px solid var(--mustard);outline-offset:1px;border-color:var(--teal)}
+.none{padding:var(--s6) 0;color:var(--muted)}
+.again{display:inline-block;margin-left:var(--s2);font-size:12px;font-weight:600;padding:0 6px;border:1px solid rgba(255,250,240,.55);border-radius:4px;line-height:16px}
 
 /* sections */
 section{padding-top:var(--s6);scroll-margin-top:56px}
@@ -92,8 +103,10 @@ footer a{color:var(--teal);font-weight:600}
 
 @media (min-width:720px){
   h1{font-size:40px}
-  .hero{grid-template-columns:1fr 120px;padding:var(--s6) 0 var(--s4)}
-  .gumi{width:120px;height:120px}
+  .hero{padding:var(--s6) 0 var(--s4)}
+  .gumi{width:72px;height:72px}
+  .bubble{font-size:16px}
+  .chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
   .lede{font-size:16px}
   .head{grid-template-columns:176px 1fr;gap:var(--s5)}
   .thumb{width:176px}
@@ -114,12 +127,18 @@ footer a{color:var(--teal);font-weight:600}
         <h1>사기 전에 고민되면,<br><span class="hl">이런 분은 이거.</span></h1>
         <p class="lede">B-GYO 비교 영상에서 내린 결론만 한 줄씩 모았어요. 내 상황에 맞는 줄을 찾아 바로 보면 돼요.</p>
       </div>
-      <img class="gumi" src="assets/gumi.webp" width="120" height="120" alt="B-GYO 캐릭터 구미">
+      <div class="host">
+        <img class="gumi" src="assets/gumi.webp" width="120" height="120" alt="">
+        <p class="bubble"><b>구미</b>제가 대신 비교해 봤어요</p>
+      </div>
     </div>
     <p class="disclose">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격은 자주 바뀌어서 적지 않았어요. 링크에서 지금 가격을 확인하세요.</p>
   </div>
 </header>
-<nav aria-label="분류"><div class="chips" id="chips"></div></nav>
+<nav aria-label="분류">
+  <div class="find"><input id="q" type="search" placeholder="제품 이름이나 결론으로 찾기" aria-label="제품 이름이나 결론으로 찾기" autocomplete="off" enterkeyhint="search"></div>
+  <div class="chips" id="chips"></div>
+</nav>
 <main class="wrap" id="list"><p class="err">불러오는 중…</p></main>
 <footer>
   <div class="wrap">
@@ -147,6 +166,10 @@ footer a{color:var(--teal);font-weight:600}
     if (!groups.has(p.category)) groups.set(p.category, []);
     groups.get(p.category).push(p);
   }
+  const cardsOf = new Map();
+  for (const p of data.picks) for (const n of new Set([p.pick.name, ...(p.alts || []).map(a => a.name)])) cardsOf.set(n, (cardsOf.get(n) || 0) + 1);
+  const norm = t => t.toLowerCase().replace(/\s+/g, '');
+  const cards = [];
   const chips = document.getElementById('chips');
   list.textContent = '';
   let i = 0;
@@ -163,7 +186,7 @@ footer a{color:var(--teal);font-weight:600}
         el('div', {}, el('div', { class: 'meta' }, el('span', { class: 'label' }, p.label), el('span', {}, `${md(p.date)} 영상`)),
           el('p', { class: 'verdict' }, p.verdict)));
       const buy = el('a', { class: 'buy', href: p.pick.url, ...ext },
-        el('span', { class: 'nm', title: p.pick.name }, el('small', {}, '추천'), el('b', {}, p.pick.name)), el('span', { class: 'go' }, '쿠팡에서 보기'));
+        el('span', { class: 'nm', title: p.pick.name }, el('small', {}, '추천', ...(cardsOf.get(p.pick.name) > 1 ? [el('span', { class: 'again' }, '다른 상황에서도 추천')] : [])), el('b', {}, p.pick.name)), el('span', { class: 'go' }, '쿠팡에서 보기'));
       const sub = el('div', { class: 'sub' }, el('a', { class: 'watch', href: yt, target: '_blank', rel: 'noopener' }, '영상으로 이유 보기 →'));
       const row = el('div', { class: 'subrow' }, sub);
       if (p.alts && p.alts.length) {
@@ -171,10 +194,33 @@ footer a{color:var(--teal);font-weight:600}
         for (const a of p.alts) ul.append(el('li', { class: 'alt' }, el('a', { href: a.url, ...ext }, el('span', { class: 'w' }, a.when), el('span', { class: 'n', title: a.name }, a.name))));
         row.append(el('details', {}, el('summary', {}, `내 상황이 다르면 ${p.alts.length}개 더`), ul));
       }
-      sec.append(el('article', { class: 'pick' }, head, buy, row));
+      const card = el('article', { class: 'pick' }, head, buy, row);
+      cards.push({ card, sec, text: norm([p.label, p.verdict, p.pick.name, ...(p.alts || []).flatMap(a => [a.when, a.name])].join(' ')) });
+      sec.append(card);
     }
     list.append(sec);
   }
+  const none = el('p', { class: 'none', hidden: '' }, '찾는 제품이 없어요. 다른 말로 찾아보세요.');
+  list.append(none);
+  const chipOf = new Map([...chips.children].map(a => [a.getAttribute('href').slice(1), a]));
+  const qBox = document.getElementById('q');
+  const filter = () => {
+    const q = norm(qBox.value);
+    const shown = new Map();
+    for (const c of cards) {
+      const hit = !q || c.text.includes(q);
+      c.card.hidden = !hit;
+      if (hit) shown.set(c.sec, (shown.get(c.sec) || 0) + 1);
+    }
+    for (const sec of list.querySelectorAll('section')) {
+      sec.hidden = !shown.has(sec);
+      chipOf.get(sec.id).hidden = !shown.has(sec);
+    }
+    none.hidden = shown.size > 0;
+  };
+  qBox.addEventListener('input', filter);
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) { qBox.value = q0; filter(); }
   document.getElementById('updated').textContent = `${data.picks.length}편 · ${data.updated} 갱신`;
 })();
 </script>
