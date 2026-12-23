@@ -67,6 +67,7 @@ h2 strong{font-size:16px;color:var(--ink);font-weight:800}
 .pick{padding:var(--s5) 0}
 .pick+.pick{border-top:1px solid var(--rule)}
 .head{display:grid;grid-template-columns:104px 1fr;gap:var(--s3);align-items:start}
+.head.soon{grid-template-columns:1fr}
 .thumb{display:block;position:relative;width:104px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--shade)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb::after{content:"";position:absolute;right:6px;bottom:6px;width:0;height:0;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
@@ -109,6 +110,7 @@ footer a{color:var(--teal);font-weight:600}
   .chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
   .lede{font-size:16px}
   .head{grid-template-columns:176px 1fr;gap:var(--s5)}
+  .head.soon{grid-template-columns:1fr;margin-left:calc(176px + var(--s5))}
   .thumb{width:176px}
   .verdict{font-size:20px}
   .buy,.subrow{margin-left:calc(176px + var(--s5))}
@@ -180,15 +182,16 @@ footer a{color:var(--teal);font-weight:600}
       el('h2', { id: id + 'h' }, el('strong', {}, cat), `${picks.length}편`));
     for (const p of picks) {
       const yt = `https://youtu.be/${p.video}`;
-      const thumb = el('a', { class: 'thumb', href: yt, target: '_blank', rel: 'noopener', 'aria-label': `${p.label} 영상 보기` },
+      const live = p.video && (!p.liveAt || Date.now() >= Date.parse(p.liveAt)); // liveAt 전에는 영상이 비공개라 썸네일·영상 링크를 숨김
+      const thumb = live && el('a', { class: 'thumb', href: yt, target: '_blank', rel: 'noopener', 'aria-label': `${p.label} 영상 보기` },
         el('img', { src: `https://i.ytimg.com/vi/${p.video}/mqdefault.jpg`, alt: '', loading: i === 1 && sec.childElementCount < 3 ? 'eager' : 'lazy', width: 320, height: 180 }));
-      const head = el('div', { class: 'head' }, thumb,
-        el('div', {}, el('div', { class: 'meta' }, el('span', { class: 'label' }, p.label), el('span', {}, `${md(p.date)} 영상`)),
+      const head = el('div', { class: live ? 'head' : 'head soon' }, ...(live ? [thumb] : []),
+        el('div', {}, el('div', { class: 'meta' }, el('span', { class: 'label' }, p.label), el('span', {}, live ? `${md(p.date)} 영상` : `${md(p.date)} 영상 공개 예정`)),
           el('p', { class: 'verdict' }, p.verdict)));
       const buy = el('a', { class: 'buy', href: p.pick.url, ...ext },
         el('span', { class: 'nm', title: p.pick.name }, el('small', {}, '추천', ...(cardsOf.get(p.pick.name) > 1 ? [el('span', { class: 'again' }, '다른 상황에서도 추천')] : [])), el('b', {}, p.pick.name)), el('span', { class: 'go' }, '쿠팡에서 보기'));
-      const sub = el('div', { class: 'sub' }, el('a', { class: 'watch', href: yt, target: '_blank', rel: 'noopener' }, '영상으로 이유 보기 →'));
-      const row = el('div', { class: 'subrow' }, sub);
+      const sub = el('div', { class: 'sub' }, ...(live ? [el('a', { class: 'watch', href: yt, target: '_blank', rel: 'noopener' }, '영상으로 이유 보기 →')] : []));
+      const row = el('div', { class: 'subrow' }, ...(live ? [sub] : []));
       if (p.alts && p.alts.length) {
         const ul = el('ul', { class: 'alts' });
         for (const a of p.alts) ul.append(el('li', { class: 'alt' }, el('a', { href: a.url, ...ext }, el('span', { class: 'w' }, a.when), el('span', { class: 'n', title: a.name }, a.name))));
